@@ -42,3 +42,4 @@ public class DashboardPanel extends JPanel {
         waitingValue.setText("0");
     }
 }
+
