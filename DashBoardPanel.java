@@ -1,10 +1,15 @@
 import javax.swing.*;
 import java.awt.*;
+import java.time.LocalDate;
 
 public class DashboardPanel extends JPanel {
+    private ClinicData data;
+    private Runnable resetAction;
     private JLabel patientsValue, appointmentsValue, waitingValue;
 
-    public DashboardPanel() {
+    public DashboardPanel(ClinicData data, Runnable resetAction) {
+        this.data = data;
+        this.resetAction = resetAction;
         setLayout(new BorderLayout(15, 15));
         setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
 
@@ -16,8 +21,38 @@ public class DashboardPanel extends JPanel {
         patientsValue = addCard(cards, "Registered Patients");
         appointmentsValue = addCard(cards, "Today's Appointments");
         waitingValue = addCard(cards, "Waiting Queue");
-        add(cards, BorderLayout.CENTER);
+        JPanel center = new JPanel(new BorderLayout(10, 10));
+        center.add(cards, BorderLayout.CENTER);
+        JButton reset = new JButton("Reset System Data");
+        reset.addActionListener(e -> resetData());
+        JPanel resetRow = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        resetRow.add(reset);
+        center.add(resetRow, BorderLayout.SOUTH);
+        add(center, BorderLayout.CENTER);
 
+        JTextArea guide = new JTextArea(
+            "HOW TO USE" + "\n" +
+            "1. Register a patient in Patient Registration." + "\n" +
+            "2. Schedule an appointment and select a doctor, date, and time." + "\n" +
+            "3. The system automatically assigns a queue number." + "\n" +
+            "4. Update appointment and consultation statuses." + "\n" +
+            "5. Generate a daily appointment and queue report." + "\n"
+        );
+        guide.setEditable(false);
+        guide.setFont(new Font("Arial", Font.PLAIN, 14));
+        guide.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+        add(guide, BorderLayout.SOUTH);
+        refresh();
+    }
+
+    private void resetData() {
+        int choice = JOptionPane.showConfirmDialog(this,
+            "Clear all patients and appointments? This cannot be undone.",
+            "Confirm System Reset",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.WARNING_MESSAGE);
+        if (choice != JOptionPane.YES_OPTION) return;
+        resetAction.run();
         refresh();
     }
 
@@ -37,9 +72,20 @@ public class DashboardPanel extends JPanel {
     }
 
     public void refresh() {
-        patientsValue.setText("0");
-        appointmentsValue.setText("0");
-        waitingValue.setText("0");
+        int today = 0, waiting = 0;
+        for (Appointment a : data.appointments) {
+            if (!a.getDate().equals(LocalDate.now()) ||
+                a.getAppointmentStatus() == AppointmentStatus.CANCELLED ||
+                a.getAppointmentStatus() == AppointmentStatus.COMPLETED) {
+                continue;
+            }
+            today++;
+            if (a.getConsultationStatus() == ConsultationStatus.WAITING) waiting++;
+        }
+        patientsValue.setText(String.valueOf(data.patients.size()));
+        appointmentsValue.setText(String.valueOf(today));
+        waitingValue.setText(String.valueOf(waiting));
     }
 }
+
 
