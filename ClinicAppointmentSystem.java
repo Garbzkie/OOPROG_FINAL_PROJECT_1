@@ -15,7 +15,29 @@ public class ClinicAppointmentSystem extends JFrame {
         setLocationRelativeTo(null);
 
         JTabbedPane tabs = new JTabbedPane();
-        tabs.addTab("Dashboard", new DashboardPanel());
+        DashboardPanel dashboard = new DashboardPanel(data, () -> {
+            data.patients.clear();
+            data.appointments.clear();
+            saveData();
+        });
+        AppointmentsQueuePanel appointments = new AppointmentsQueuePanel(data, () -> {
+            saveData();
+            dashboard.refresh();
+        });
+        PatientRegistrationPanel patients = new PatientRegistrationPanel(data, () -> {
+            saveData();
+            dashboard.refresh();
+            appointments.refresh();
+        });
+        tabs.addTab("Dashboard", dashboard);
+        tabs.addTab("Patient Registration", patients);
+        tabs.addTab("Appointments & Queue", appointments);
+        tabs.addTab("Daily Reports", new DailyReportsPanel(data));
+        tabs.addChangeListener(e -> {
+            if (tabs.getSelectedComponent() == dashboard) dashboard.refresh();
+            if (tabs.getSelectedComponent() == patients) patients.refresh();
+            if (tabs.getSelectedComponent() == appointments) appointments.refresh();
+        });
 
         add(tabs, BorderLayout.CENTER);
     }
@@ -45,3 +67,4 @@ public class ClinicAppointmentSystem extends JFrame {
         SwingUtilities.invokeLater(() -> new ClinicAppointmentSystem().setVisible(true));
     }
 }
+
