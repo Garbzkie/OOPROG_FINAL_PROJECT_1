@@ -15,7 +15,10 @@ public class DashboardPanel extends JPanel {
 
         JLabel title = new JLabel("Clinic Management Dashboard", SwingConstants.CENTER);
         title.setFont(new Font("Arial", Font.BOLD, 25));
-        add(title, BorderLayout.NORTH);
+        JPanel north = new JPanel(new BorderLayout(0, 15));
+        north.add(new ClinicHeader(), BorderLayout.NORTH);
+        north.add(title, BorderLayout.SOUTH);
+        add(north, BorderLayout.NORTH);
 
         JPanel cards = new JPanel(new GridLayout(1, 3, 15, 15));
         patientsValue = addCard(cards, "Registered Patients");
@@ -75,5 +78,3 @@ public class DashboardPanel extends JPanel {
         waitingValue.setText(String.valueOf(waiting));
     }
 }
-
-
