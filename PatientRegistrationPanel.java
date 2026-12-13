@@ -6,8 +6,8 @@ public class PatientRegistrationPanel extends JPanel {
     private ClinicData data;
     private Runnable saveAction;
     private JTextField nameField = new JTextField(18);
-    private JTextField ageField = new JTextField(6);
-    private JTextField contactField = new JTextField(15);
+    private JSpinner ageSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 120, 1));
+    private PhoneField contactField = new PhoneField();
     private JComboBox<String> sexBox = new JComboBox<>(new String[]{"Female", "Male", "Prefer not to say"});
     private JTextField searchField = new JTextField(18);
     private JTable table;
@@ -19,10 +19,13 @@ public class PatientRegistrationPanel extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
+        ((JSpinner.DefaultEditor) ageSpinner.getEditor()).getTextField()
+            .setHorizontalAlignment(JTextField.LEFT);
+
         JPanel form = new JPanel(new GridLayout(4, 2, 8, 8));
         form.setBorder(BorderFactory.createTitledBorder("Register New Patient"));
         form.add(new JLabel("Full Name:")); form.add(nameField);
-        form.add(new JLabel("Age:")); form.add(ageField);
+        form.add(new JLabel("Age:")); form.add(ageSpinner);
         form.add(new JLabel("Sex:")); form.add(sexBox);
         form.add(new JLabel("Contact Number:")); form.add(contactField);
 
@@ -62,7 +65,8 @@ public class PatientRegistrationPanel extends JPanel {
         controls.add(delete);
 
         JPanel north = new JPanel(new BorderLayout());
-        north.add(top, BorderLayout.NORTH);
+        north.add(new ClinicHeader(), BorderLayout.NORTH);
+        north.add(top, BorderLayout.CENTER);
         north.add(controls, BorderLayout.SOUTH);
 
         add(north, BorderLayout.NORTH);
@@ -73,15 +77,14 @@ public class PatientRegistrationPanel extends JPanel {
     private void registerPatient() {
         try {
             String name = nameField.getText().trim();
-            String contact = contactField.getText().trim();
-            if (name.isEmpty() || contact.isEmpty() || ageField.getText().trim().isEmpty())
+            if (name.isEmpty())
                 throw new IllegalArgumentException("Please complete all fields.");
 
-            int age = Integer.parseInt(ageField.getText().trim());
-            if (age < 0 || age > 120)
-                throw new IllegalArgumentException("Enter an age from 0 to 120.");
-            if (!contact.matches("[0-9][0-9 +()-]{6,24}[0-9]"))
-                throw new IllegalArgumentException("Enter a valid contact number.");
+            ageSpinner.commitEdit();
+            int age = (Integer) ageSpinner.getValue();
+            if (!contactField.isValidNumber())
+                throw new IllegalArgumentException("Enter 10 digits after +63, starting with 9.");
+            String contact = contactField.getNumber();
 
             int nextNumber = 1;
             for (Patient p : data.patients) {
@@ -98,11 +101,11 @@ public class PatientRegistrationPanel extends JPanel {
                     throw new IllegalArgumentException("Duplicate patient identifier: " + id);
             data.patients.add(new Patient(id, name, age, (String) sexBox.getSelectedItem(), contact));
             saveAction.run();
-            nameField.setText(""); ageField.setText(""); contactField.setText("");
+            nameField.setText(""); ageSpinner.setValue(0); contactField.clear();
             refresh();
             JOptionPane.showMessageDialog(this, "Patient registered. Patient ID: " + id);
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Age must be a whole number.",
+        } catch (java.text.ParseException ex) {
+            JOptionPane.showMessageDialog(this, "Enter an age from 0 to 120.",
                     "Invalid Input", JOptionPane.ERROR_MESSAGE);
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(),
@@ -140,33 +143,22 @@ public class PatientRegistrationPanel extends JPanel {
             return;
         }
 
-        String ageText = JOptionPane.showInputDialog(this, "Age:", p.getAge());
-        if (ageText == null) return;
-        int age;
-        try {
-            age = Integer.parseInt(ageText.trim());
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Age must be a whole number.");
-            return;
-        }
-        if (age < 0 || age > 120) {
-            JOptionPane.showMessageDialog(this, "Enter an age from 0 to 120.");
-            return;
-        }
+        JSpinner ageInput = new JSpinner(new SpinnerNumberModel(p.getAge(), 0, 120, 1));
+        if (JOptionPane.showConfirmDialog(this, new Object[]{"Age:", ageInput},
+                "Update Patient", JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
+        int age = (Integer) ageInput.getValue();
 
-        String contact = JOptionPane.showInputDialog(this,
-            "Contact number:", p.getContactNumber());
-        if (contact == null) return;
-        contact = contact.trim();
-        if (contact.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Contact number cannot be empty.");
+        PhoneField contactInput = new PhoneField();
+        contactInput.setText(p.getContactNumber());
+        if (JOptionPane.showConfirmDialog(this, new Object[]{"Contact number:", contactInput},
+                "Update Patient", JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
+        if (!contactInput.isValidNumber()) {
+            JOptionPane.showMessageDialog(this, "Enter 10 digits after +63, starting with 9.");
             return;
         }
-        if (!contact.matches("[0-9][0-9 +()-]{6,24}[0-9]")) {
-            JOptionPane.showMessageDialog(this,
-                "Enter a valid contact number containing 7 to 26 characters.");
-            return;
-        }
+        String contact = contactInput.getNumber();
 
         String[] sexOptions = {"Female", "Male", "Prefer not to say"};
         String sex = (String) JOptionPane.showInputDialog(this, "Sex:",
@@ -237,7 +229,8 @@ public class PatientRegistrationPanel extends JPanel {
         String query = searchField.getText().trim().toLowerCase();
         for (Patient p : data.patients) {
             String searchable = (p.getPatientId() + " " + p.getFullName() + " " +
-                p.getAge() + " " + p.getSex() + " " + p.getContactNumber()).toLowerCase();
+                p.getAge() + " " + p.getSex() + " " + p.getContactNumber() + " " +
+                p.getContactNumber().replace("+63", "0")).toLowerCase();
             if (!query.isEmpty() && !searchable.contains(query)) continue;
             model.addRow(new Object[]{p.getPatientId(), p.getFullName(), p.getAge(),
                 p.getSex(), p.getContactNumber(), p.isActive() ? "Active" : "Inactive"});
