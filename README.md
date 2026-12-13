@@ -1,1 +1,1 @@
-# OOPROG_FINAL_PROJECT_1
+The Clinic Appointment and Patient Queue Management System is an application designed to help a clinic organize patient information, schedule appointments, manage queue numbers, monitor consultation progress, and prepare daily reports. The application provides a central interface where clinic staff can register patients and handle their appointments in an organized manner.
