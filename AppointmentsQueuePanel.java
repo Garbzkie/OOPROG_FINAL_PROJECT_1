@@ -88,6 +88,7 @@ public class AppointmentsQueuePanel extends JPanel {
         add(north, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
         add(bottom, BorderLayout.SOUTH);
+        Theme.apply(this);
         refresh();
     }
 
