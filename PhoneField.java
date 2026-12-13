@@ -1,57 +1,150 @@
+import java.awt.*;
 import javax.swing.*;
 import javax.swing.text.*;
 
-public class PhoneField extends JTextField {
-    private static final String PREFIX = "+63 ";
+public class PhoneField extends JPanel {
+
+    /** A country entry: dial code, max digits, and a regex for a valid national number. */
+    public static class Country {
+        final String name;
+        final String dialCode;   // e.g. "+63"
+        final int maxDigits;     // longest national number allowed
+        final String pattern;    // regex the national number must match
+
+        Country(String name, String dialCode, int maxDigits, String pattern) {
+            this.name = name;
+            this.dialCode = dialCode;
+            this.maxDigits = maxDigits;
+            this.pattern = pattern;
+        }
+
+        @Override
+        public String toString() {
+            return name + " (" + dialCode + ")";
+        }
+    }
+
+    // National number lengths exclude the country code and the leading trunk "0".
+    private static final Country[] COUNTRIES = {
+        new Country("Philippines",    "+63",  10, "9\\d{9}"),     // mobile: 9XX XXX XXXX
+        new Country("United States",  "+1",   10, "[2-9]\\d{9}"),
+        new Country("Canada",         "+1",   10, "[2-9]\\d{9}"),
+        new Country("United Kingdom", "+44",  10, "\\d{9,10}"),
+        new Country("Australia",      "+61",   9, "\\d{9}"),
+        new Country("Japan",          "+81",  10, "\\d{9,10}"),
+        new Country("South Korea",    "+82",  10, "\\d{9,10}"),
+        new Country("China",          "+86",  11, "\\d{11}"),
+        new Country("India",          "+91",  10, "[6-9]\\d{9}"),
+        new Country("Singapore",      "+65",   8, "[689]\\d{7}"),
+        new Country("Malaysia",       "+60",  10, "\\d{9,10}"),
+        new Country("Indonesia",      "+62",  12, "\\d{9,12}"),
+        new Country("Thailand",       "+66",   9, "\\d{9}"),
+        new Country("Vietnam",        "+84",  10, "\\d{9,10}"),
+        new Country("Germany",        "+49",  11, "\\d{10,11}"),
+        new Country("France",         "+33",   9, "\\d{9}"),
+        new Country("UAE",            "+971",  9, "\\d{9}"),
+        new Country("Saudi Arabia",   "+966",  9, "\\d{9}"),
+    };
+
+    private final JComboBox<Country> countryBox = new JComboBox<>(COUNTRIES);
+    private final JTextField numberField = new JTextField(18);
 
     public PhoneField() {
-        super(PREFIX, 15);
-        ((AbstractDocument) getDocument()).setDocumentFilter(new DocumentFilter() {
+        super(new BorderLayout(4, 0));
+
+        // The open list shows the full name; the closed box shows just the code
+        countryBox.setRenderer(new DefaultListCellRenderer() {
             @Override
-            public void insertString(FilterBypass fb, int offset, String text, AttributeSet attrs)
-                    throws BadLocationException {
-                replace(fb, offset, 0, text, attrs);
-            }
-
-            @Override
-            public void remove(FilterBypass fb, int offset, int length)
-                    throws BadLocationException {
-                replace(fb, offset, length, "", null);
-            }
-
-            @Override
-            public void replace(FilterBypass fb, int offset, int length, String text,
-                                AttributeSet attrs) throws BadLocationException {
-                // Never let an edit touch the prefix
-                int start = Math.max(offset, PREFIX.length());
-                int end = Math.max(offset + length, PREFIX.length());
-
-                String raw = text == null ? "" : text.trim();
-                if (raw.startsWith("+63")) raw = raw.substring(3);
-                String digits = raw.replaceAll("[^0-9]", "");
-                // Allows pasting 09XXXXXXXXX or 639XXXXXXXXX
-                if (digits.length() == 12 && digits.startsWith("63")) digits = digits.substring(2);
-                if (start == PREFIX.length() && digits.startsWith("0")) digits = digits.substring(1);
-
-                int newLength = fb.getDocument().getLength() - (end - start) + digits.length();
-                if (newLength > PREFIX.length() + 10) {
-                    java.awt.Toolkit.getDefaultToolkit().beep();
-                    return;
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                                                          boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (index == -1 && value instanceof Country) {
+                    setText(((Country) value).dialCode);
                 }
-                fb.replace(start, end - start, digits, attrs);
+                return this;
             }
         });
+        // Keep the closed box narrow while the popup stays wide enough for the names
+        countryBox.setPrototypeDisplayValue(new Country("", "+00000000000000000000", 0, ""));
+
+        ((AbstractDocument) numberField.getDocument()).setDocumentFilter(new DigitFilter());
+
+        countryBox.addActionListener(e -> {
+            // Trim existing input if the new country allows fewer digits
+            Country c = getSelectedCountry();
+            String text = numberField.getText();
+            if (text.length() > c.maxDigits) {
+                numberField.setText(text.substring(0, c.maxDigits));
+            }
+            updateHint();
+        });
+
+        add(countryBox, BorderLayout.WEST);
+        add(numberField, BorderLayout.CENTER);
+        updateHint();
+    }
+
+    private Country getSelectedCountry() {
+        return (Country) countryBox.getSelectedItem();
+    }
+
+    private void updateHint() {
+        Country c = getSelectedCountry();
+        numberField.setToolTipText(c.name + ": up to " + c.maxDigits + " digits after " + c.dialCode);
+    }
+
+    /** Accepts digits only, enforces the max length for the selected country. */
+    private class DigitFilter extends DocumentFilter {
+        @Override
+        public void insertString(FilterBypass fb, int offset, String text, AttributeSet attrs)
+                throws BadLocationException {
+            replace(fb, offset, 0, text, attrs);
+        }
+
+        @Override
+        public void remove(FilterBypass fb, int offset, int length) throws BadLocationException {
+            fb.remove(offset, length);
+        }
+
+        @Override
+        public void replace(FilterBypass fb, int offset, int length, String text,
+                            AttributeSet attrs) throws BadLocationException {
+            if (text == null || text.isEmpty()) {
+                fb.replace(offset, length, "", attrs);
+                return;
+            }
+            Country c = getSelectedCountry();
+
+            String raw = text.trim();
+            // Handle pasted numbers like "+63 917 123 4567"
+            if (raw.startsWith(c.dialCode)) raw = raw.substring(c.dialCode.length());
+            String digits = raw.replaceAll("[^0-9]", "");
+            // Drop the local trunk zero, e.g. 0917... -> 917...
+            if (offset == 0 && digits.startsWith("0")) digits = digits.substring(1);
+
+            int newLength = fb.getDocument().getLength() - length + digits.length();
+            if (newLength > c.maxDigits) {
+                Toolkit.getDefaultToolkit().beep();
+                return;
+            }
+            fb.replace(offset, length, digits, attrs);
+        }
     }
 
     public boolean isValidNumber() {
-        return getText().substring(PREFIX.length()).matches("9[0-9]{9}");
+        return numberField.getText().matches(getSelectedCountry().pattern);
     }
 
+    /** Full international number, e.g. "+639171234567". */
     public String getNumber() {
-        return "+63" + getText().substring(PREFIX.length());
+        return getSelectedCountry().dialCode + numberField.getText();
     }
 
     public void clear() {
-        setText("");
+        numberField.setText("");
+    }
+
+    public JTextField getTextField() {
+        return numberField;
     }
 }
