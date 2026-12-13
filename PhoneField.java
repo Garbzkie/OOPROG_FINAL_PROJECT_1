@@ -68,7 +68,7 @@ public class PhoneField extends JPanel {
             }
         });
         // Keep the closed box narrow while the popup stays wide enough for the names
-        countryBox.setPrototypeDisplayValue(new Country("", "+971", 0, ""));
+        countryBox.setPrototypeDisplayValue(new Country("", "+971X", 0, ""));
         countryBox.setUI(new BasicComboBoxUI() {
             @Override
             @SuppressWarnings("unchecked")
