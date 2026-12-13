@@ -33,6 +33,7 @@ public class DailyReportsPanel extends JPanel {
 
         reportArea.setEditable(false);
         reportArea.setFont(new Font("Monospaced", Font.PLAIN, 13));
+        reportArea.setMargin(new Insets(15, 15, 15, 15)); 
         reportArea.setText("Select a date and click Generate Daily Report.");
 
         add(controls, BorderLayout.NORTH);
@@ -53,14 +54,14 @@ public class DailyReportsPanel extends JPanel {
             StringBuilder out = new StringBuilder();
             out.append("CLINIC DAILY APPOINTMENT AND QUEUE REPORT\n");
             out.append("Report date: ").append(date).append("\n\n");
-            out.append(String.format("%-9s %-7s %-7s %-20s %-20s %-15s %-18s%n",
-                "Appt ID", "Queue", "Time", "Patient", "Doctor", "Appt Status", "Consultation"));
-            for (int i = 0; i < 102; i++) out.append('-');
+            out.append(String.format("%-18s %-16s %-12s %-18s %-18s %-22s %-20s%n",
+                "Appointment ID", "Queue Number", "Time", "Patient", "Doctor", "Appointment Status", "Consultation Status"));
+            for (int i = 0; i < 130; i++) out.append('-');
             out.append('\n');
 
             int waiting = 0, inConsultation = 0, finished = 0, cancelled = 0;
             for (Appointment a : daily) {
-                out.append(String.format("%-9s %-7d %-7s %-20s %-20s %-15s %-18s%n",
+                out.append(String.format("%-18s %-16s %-12s %-18s %-18s %-22s %-20s%n",
                     a.getAppointmentId(), a.getQueueNumber(), a.getTime(),
                     shorten(a.getPatientName()), shorten(a.getDoctor()),
                     a.getAppointmentStatus(), a.getConsultationStatus()));
