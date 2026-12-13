@@ -82,7 +82,10 @@ public class AppointmentsQueuePanel extends JPanel {
         bottom.add(search, BorderLayout.NORTH);
         bottom.add(update, BorderLayout.SOUTH);
 
-        add(form, BorderLayout.NORTH);
+        JPanel north = new JPanel(new BorderLayout(0, 8));
+        north.add(new ClinicHeader(), BorderLayout.NORTH);
+        north.add(form, BorderLayout.CENTER);
+        add(north, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
         add(bottom, BorderLayout.SOUTH);
         refresh();
