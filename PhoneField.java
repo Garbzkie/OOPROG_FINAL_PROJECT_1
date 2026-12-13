@@ -1,5 +1,8 @@
 import java.awt.*;
 import javax.swing.*;
+import javax.swing.plaf.basic.BasicComboBoxUI;
+import javax.swing.plaf.basic.BasicComboPopup;
+import javax.swing.plaf.basic.ComboPopup;
 import javax.swing.text.*;
 
 public class PhoneField extends JPanel {
@@ -50,7 +53,7 @@ public class PhoneField extends JPanel {
     private final JTextField numberField = new JTextField(18);
 
     public PhoneField() {
-        super(new BorderLayout(4, 0));
+        super(new BorderLayout(0, 0));
 
         // The open list shows the full name; the closed box shows just the code
         countryBox.setRenderer(new DefaultListCellRenderer() {
@@ -65,7 +68,22 @@ public class PhoneField extends JPanel {
             }
         });
         // Keep the closed box narrow while the popup stays wide enough for the names
-        countryBox.setPrototypeDisplayValue(new Country("", "+00000000000000000000", 0, ""));
+        countryBox.setPrototypeDisplayValue(new Country("", "+971", 0, ""));
+        countryBox.setUI(new BasicComboBoxUI() {
+            @Override
+            @SuppressWarnings("unchecked")
+            protected ComboPopup createPopup() {
+                JComboBox<Object> popupCombo = (JComboBox<Object>) (JComboBox<?>) countryBox;
+                return new BasicComboPopup(popupCombo) {
+                    @Override
+                    protected Rectangle computePopupBounds(int x, int y, int width, int height) {
+                        Dimension popupSize = getPreferredSize();
+                        return super.computePopupBounds(
+                                x, y, Math.max(width, popupSize.width), height);
+                    }
+                };
+            }
+        });
 
         ((AbstractDocument) numberField.getDocument()).setDocumentFilter(new DigitFilter());
 
@@ -79,8 +97,24 @@ public class PhoneField extends JPanel {
             updateHint();
         });
 
-        add(countryBox, BorderLayout.WEST);
-        add(numberField, BorderLayout.CENTER);
+        Insets textInsets = numberField.getInsets();
+        JPanel combinedField = new JPanel(new BorderLayout());
+        combinedField.setBorder(numberField.getBorder());
+        numberField.setBorder(BorderFactory.createEmptyBorder(
+                textInsets.top, textInsets.left, textInsets.bottom, textInsets.right));
+        countryBox.setBorder(null);
+        countryBox.setBackground(numberField.getBackground());
+
+        Color dividerColor = UIManager.getColor("TextField.shadow");
+        if (dividerColor == null) dividerColor = Color.GRAY;
+        JPanel selector = new JPanel(new BorderLayout());
+        selector.setOpaque(false);
+        selector.setBorder(BorderFactory.createMatteBorder(0, 0, 0, 1, dividerColor));
+        selector.add(countryBox, BorderLayout.CENTER);
+
+        combinedField.add(selector, BorderLayout.WEST);
+        combinedField.add(numberField, BorderLayout.CENTER);
+        add(combinedField, BorderLayout.CENTER);
         updateHint();
     }
 
