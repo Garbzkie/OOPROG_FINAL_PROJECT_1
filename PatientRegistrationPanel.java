@@ -71,6 +71,7 @@ public class PatientRegistrationPanel extends JPanel {
 
         add(north, BorderLayout.NORTH);
         add(new JScrollPane(table), BorderLayout.CENTER);
+        Theme.apply(this);
         refresh();
     }
 
