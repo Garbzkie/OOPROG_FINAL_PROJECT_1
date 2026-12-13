@@ -15,15 +15,16 @@ public class DashboardPanel extends JPanel {
 
         JLabel title = new JLabel("Clinic Management Dashboard", SwingConstants.CENTER);
         title.setFont(new Font("Arial", Font.BOLD, 25));
+        title.setForeground(Theme.NAVY);
         JPanel north = new JPanel(new BorderLayout(0, 15));
         north.add(new ClinicHeader(), BorderLayout.NORTH);
         north.add(title, BorderLayout.SOUTH);
         add(north, BorderLayout.NORTH);
 
         JPanel cards = new JPanel(new GridLayout(1, 3, 15, 15));
-        patientsValue = addCard(cards, "Registered Patients");
-        appointmentsValue = addCard(cards, "Today's Appointments");
-        waitingValue = addCard(cards, "Waiting Queue");
+        patientsValue = addCard(cards, "Registered Patients", Theme.BLUE);
+        appointmentsValue = addCard(cards, "Today's Appointments", Theme.GREEN);
+        waitingValue = addCard(cards, "Waiting Queue", Theme.ORANGE);
         JPanel center = new JPanel(new BorderLayout(10, 10));
         center.add(cards, BorderLayout.CENTER);
         JButton reset = new JButton("Reset System Data");
@@ -33,6 +34,7 @@ public class DashboardPanel extends JPanel {
         center.add(resetRow, BorderLayout.SOUTH);
         add(center, BorderLayout.CENTER);
 
+        Theme.apply(this);
         refresh();
     }
 
@@ -47,15 +49,17 @@ public class DashboardPanel extends JPanel {
         refresh();
     }
 
-    private JLabel addCard(JPanel parent, String title) {
+    private JLabel addCard(JPanel parent, String title, Color color) {
         JPanel card = new JPanel(new BorderLayout(5, 10));
         card.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(Color.LIGHT_GRAY),
+            BorderFactory.createMatteBorder(6, 1, 1, 1, color),
             BorderFactory.createEmptyBorder(18, 12, 18, 12)));
         JLabel heading = new JLabel(title, SwingConstants.CENTER);
         heading.setFont(new Font("Arial", Font.BOLD, 15));
         JLabel value = new JLabel("0", SwingConstants.CENTER);
         value.setFont(new Font("Arial", Font.BOLD, 30));
+        value.setForeground(color);
+        card.setName("card");
         card.add(heading, BorderLayout.NORTH);
         card.add(value, BorderLayout.CENTER);
         parent.add(card);
