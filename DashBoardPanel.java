@@ -30,18 +30,6 @@ public class DashboardPanel extends JPanel {
         center.add(resetRow, BorderLayout.SOUTH);
         add(center, BorderLayout.CENTER);
 
-        JTextArea guide = new JTextArea(
-            "HOW TO USE" + "\n" +
-            "1. Register a patient in Patient Registration." + "\n" +
-            "2. Schedule an appointment and select a doctor, date, and time." + "\n" +
-            "3. The system automatically assigns a queue number." + "\n" +
-            "4. Update appointment and consultation statuses." + "\n" +
-            "5. Generate a daily appointment and queue report." + "\n"
-        );
-        guide.setEditable(false);
-        guide.setFont(new Font("Arial", Font.PLAIN, 14));
-        guide.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-        add(guide, BorderLayout.SOUTH);
         refresh();
     }
 
