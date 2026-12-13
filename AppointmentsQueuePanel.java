@@ -48,7 +48,7 @@ public class AppointmentsQueuePanel extends JPanel {
             public boolean isCellEditable(int r, int c) { return false; }
         };
         table = new JTable(model);
-        table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        table.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
 
         JPanel update = new JPanel(new FlowLayout(FlowLayout.LEFT));
         update.setBorder(BorderFactory.createTitledBorder("Update Selected Appointment"));
