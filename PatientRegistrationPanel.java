@@ -1,12 +1,12 @@
+import java.awt.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import java.awt.*;
 
 public class PatientRegistrationPanel extends JPanel {
     private ClinicData data;
     private Runnable saveAction;
     private JTextField nameField = new JTextField(18);
-    private JSpinner ageSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 120, 1));
+    private JSpinner ageSpinner = new JSpinner(new SpinnerNumberModel(0, 0, 999, 1));
     private PhoneField contactField = new PhoneField();
     private JComboBox<String> sexBox = new JComboBox<>(new String[]{"Female", "Male", "Prefer not to say"});
     private JTextField searchField = new JTextField(18);
@@ -84,7 +84,7 @@ public class PatientRegistrationPanel extends JPanel {
             ageSpinner.commitEdit();
             int age = (Integer) ageSpinner.getValue();
             if (!contactField.isValidNumber())
-                throw new IllegalArgumentException("Enter 10 digits after +63, starting with 9.");
+                throw new IllegalArgumentException("Enter a valid contact number.");
             String contact = contactField.getNumber();
 
             int nextNumber = 1;
@@ -106,7 +106,7 @@ public class PatientRegistrationPanel extends JPanel {
             refresh();
             JOptionPane.showMessageDialog(this, "Patient registered. Patient ID: " + id);
         } catch (java.text.ParseException ex) {
-            JOptionPane.showMessageDialog(this, "Enter an age from 0 to 120.",
+            JOptionPane.showMessageDialog(this, "Enter a valid age value.",
                     "Invalid Input", JOptionPane.ERROR_MESSAGE);
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(),
@@ -144,19 +144,19 @@ public class PatientRegistrationPanel extends JPanel {
             return;
         }
 
-        JSpinner ageInput = new JSpinner(new SpinnerNumberModel(p.getAge(), 0, 120, 1));
+        JSpinner ageInput = new JSpinner(new SpinnerNumberModel(p.getAge(), 0, 999, 1));
         if (JOptionPane.showConfirmDialog(this, new Object[]{"Age:", ageInput},
                 "Update Patient", JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
         int age = (Integer) ageInput.getValue();
 
         PhoneField contactInput = new PhoneField();
-        contactInput.setText(p.getContactNumber());
+        contactInput.getTextField().setText(p.getContactNumber());
         if (JOptionPane.showConfirmDialog(this, new Object[]{"Contact number:", contactInput},
                 "Update Patient", JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
         if (!contactInput.isValidNumber()) {
-            JOptionPane.showMessageDialog(this, "Enter 10 digits after +63, starting with 9.");
+            JOptionPane.showMessageDialog(this, "Enter a valid contact number.");
             return;
         }
         String contact = contactInput.getNumber();
