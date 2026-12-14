@@ -33,7 +33,7 @@ public class DailyReportsPanel extends JPanel {
 
         reportArea.setEditable(false);
         reportArea.setFont(new Font("Monospaced", Font.PLAIN, 13));
-        reportArea.setMargin(new Insets(15, 15, 15, 15)); 
+        reportArea.setMargin(new Insets(15, 15, 15, 15));
         reportArea.setText("Select a date and click Generate Daily Report.");
 
         add(controls, BorderLayout.NORTH);
@@ -54,14 +54,14 @@ public class DailyReportsPanel extends JPanel {
             StringBuilder out = new StringBuilder();
             out.append("CLINIC DAILY APPOINTMENT AND QUEUE REPORT\n");
             out.append("Report date: ").append(date).append("\n\n");
-            out.append(String.format("%-18s %-16s %-12s %-18s %-18s %-22s %-20s%n",
+            out.append(String.format("%-18s %-16s %-12s %-20s %-20s %-22s %-20s%n",
                 "Appointment ID", "Queue Number", "Time", "Patient", "Doctor", "Appointment Status", "Consultation Status"));
-            for (int i = 0; i < 130; i++) out.append('-');
+            for (int i = 0; i < 134; i++) out.append('-');
             out.append('\n');
 
-            int waiting = 0, inConsultation = 0, finished = 0, cancelled = 0;
+            int waiting = 0, inConsultation = 0, completed = 0, cancelled = 0;
             for (Appointment a : daily) {
-                out.append(String.format("%-18s %-16s %-12s %-18s %-18s %-22s %-20s%n",
+                out.append(String.format("%-18s %-16s %-12s %-20s %-20s %-22s %-20s%n",
                     a.getAppointmentId(), a.getQueueNumber(), a.getTime(),
                     shorten(a.getPatientName()), shorten(a.getDoctor()),
                     a.getAppointmentStatus(), a.getConsultationStatus()));
@@ -69,7 +69,7 @@ public class DailyReportsPanel extends JPanel {
                     cancelled++;
                 } else if (a.getAppointmentStatus() == AppointmentStatus.COMPLETED ||
                            a.getConsultationStatus() == ConsultationStatus.FINISHED) {
-                    finished++;
+                    completed++;
                 } else if (a.getConsultationStatus() == ConsultationStatus.IN_CONSULTATION) {
                     inConsultation++;
                 } else if (a.getConsultationStatus() == ConsultationStatus.WAITING) {
@@ -80,7 +80,7 @@ public class DailyReportsPanel extends JPanel {
             out.append("Total appointments: ").append(daily.size()).append('\n');
             out.append("Waiting: ").append(waiting).append('\n');
             out.append("In consultation: ").append(inConsultation).append('\n');
-            out.append("Finished: ").append(finished).append('\n');
+            out.append("Completed: ").append(completed).append('\n');
             out.append("Cancelled: ").append(cancelled).append('\n');
             if (daily.isEmpty()) out.append("No appointments found for this date.\n");
             reportArea.setText(out.toString());
